@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f3f3f3;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .calculator {
+            width: 320px;
+            background-color: #f7f7f7;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid #e1e1e1;
+        }
+
+        .display {
+            background-color: #f7f7f7;
+            color: #1c1c1c;
+            font-size: 50px;
+            font-weight: 300;
+            text-align: right;
+            padding: 30px 20px;
+            border-bottom: 1px solid #e1e1e1;
+            min-height: 60px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background-color: #e1e1e1;
+        }
+
+        button {
+            border: none;
+            background-color: #ffffff;
+            font-size: 24px;
+            padding: 20px;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        button:active {
+            background-color: #e8e8e8;
+        }
+
+        button.op {
+            background-color: #f6f6f6;
+            color: #ff9500;
+            font-weight: 500;
+        }
+        
+        button.op:active {
+            background-color: #e0e0e0;
+        }
+
+        button.zero {
+            grid-column: span 2;
+            text-align: left;
+            padding-left: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display" id="display">0</div>
+        <div class="buttons">
+            <button class="op" onclick="clearDisplay()">AC</button>
+            <button class="op">+/-</button>
+            <button class="op">%</button>
+            <button class="op">/</button>
+
+            <button onclick="appendNum(7)">7</button>
+            <button onclick="appendNum(8)">8</button>
+            <button onclick="appendNum(9)">9</button>
+            <button class="op">*</button>
+
+            <button onclick="appendNum(4)">4</button>
+            <button onclick="appendNum(5)">5</button>
+            <button onclick="appendNum(6)">6</button>
+            <button class="op">-</button>
+
+            <button onclick="appendNum(1)">1</button>
+            <button onclick="appendNum(2)">2</button>
+            <button onclick="appendNum(3)">3</button>
+            <button class="op">+</button>
+
+            <button class="zero" onclick="appendNum(0)">0</button>
+            <button onclick="appendNum('.')">.</button>
+            <button class="op" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        let currentInput = '';
+        const SECRET_CODE = '1234';
+
+        function appendNum(num) {
+            if (currentInput === '0' && num !== '.') currentInput = '';
+            currentInput += num;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (currentInput === SECRET_CODE) {
+                window.location.href = '/vault.html';
+            } else {
+                try {
+                    // Quick unsafe eval for a fake calculator, ok for demo
+                    currentInput = eval(currentInput).toString();
+                } catch {
+                    currentInput = 'Error';
+                }
+                updateDisplay();
+            }
+        }
+
+        function updateDisplay() {
+            display.innerText = currentInput;
+        }
+    </script>
+</body>
+</html>

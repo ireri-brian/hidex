@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+
+# Vault Data (CRITICAL: Do NOT push secret videos/database to GitHub)
+data/
+import/
+tmp/
+
+# OS Files
+.DS_Store
+Thumbs.db

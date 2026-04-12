@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaultX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --sidebar-color: rgba(15, 15, 15, 0.8);
+            --surface-color: rgba(25, 25, 25, 0.7);
+            --surface-hover: rgba(35, 35, 35, 0.9);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-color: #6366f1;
+            --accent-hover: #4f46e5;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            background-image: radial-gradient(circle at top right, #1a1a2e 0%, #050505 50%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Sidebar Layout */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            backdrop-filter: blur(20px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 600;
+            padding: 0 24px 24px;
+            border-bottom: 1px solid var(--border-color);
+            letter-spacing: -0.5px;
+        }
+
+        .brand i {
+            color: var(--accent-color);
+            font-size: 28px;
+        }
+
+        .nav-section {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 12px;
+        }
+
+        .nav-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin: 0 12px 10px;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .add-pl-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .add-pl-btn:hover {
+            color: white;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 40px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        header h2 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 24px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--surface-hover);
+        }
+
+        .btn.primary {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn.primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .content-scroll {
+            flex: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .video-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-4px);
+            background: var(--surface-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #1f1f2e, #111116);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 32px;
+            color: var(--text-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .thumbnail img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.6;
+            transition: 0.3s;
+        }
+
+        .video-card:hover .thumbnail img {
+            opacity: 0.9;
+        }
+
+        .video-info h3 {
+            margin: 0 0 4px 0;
+            font-size: 15px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 20px;
+        }
+
+        .video-info p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Add to Pl dropdown */
+        .add-to-pl {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            color: var(--text-secondary);
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            transition: 0.2s;
+        }
+
+        .add-to-pl:hover {
+            color: white;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        /* Dialog UI */
+        .dialog-content {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .dialog-content h3 {
+            margin: 0 0 16px 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .dialog-content p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .dialog-content input {
+            width: calc(100% - 30px);
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            margin-bottom: 24px;
+            outline: none;
+        }
+
+        .dialog-content input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn.danger {
+            background-color: #ef4444;
+            border-color: #ef4444;
+            color: white;
+        }
+
+        .btn.danger:hover {
+            background-color: #dc2626;
+        }
+
+        /* Bulk Action Bar */
+        .bulk-action-bar {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 20, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            padding: 12px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            z-index: 50;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            transition: bottom 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .bulk-action-bar.active {
+            bottom: 30px;
+        }
+
+        .bulk-info {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .bulk-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .select-toggle {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 5;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: 0.2s;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .select-toggle:hover {
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .select-toggle.selected {
+            color: var(--accent-color);
+        }
+
+        /* Modal / Player */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .player-wrapper {
+            width: 90%;
+            max-width: 1200px;
+            position: relative;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 12px;
+            background: #000;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 32px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            z-index: 105;
+        }
+
+        /* Playlist dropdown UI */
+        .pl-dropdown {
+            display: none;
+            position: absolute;
+            bottom: 50px;
+            right: 16px;
+            background: var(--surface-color);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 0;
+            min-width: 150px;
+            z-index: 10;
+        }
+
+        .pl-dropdown.active {
+            display: block;
+        }
+
+        .pl-option {
+            padding: 8px 16px;
+            color: white;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .pl-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Progress loader */
+        .loader {
+            display: none;
+            color: var(--accent-color);
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .loader.active {
+            display: flex;
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand"><i class="ri-shield-keyhole-fill"></i> VaultX</div>
+        <div class="nav-section">
+            <div id="navAll" class="nav-item active" onclick="selectNav('all')">
+                <i class="ri-video-line"></i> All Videos
+            </div>
+
+            <div style="margin-top: 30px;">
+                <div class="nav-title">
+                    Playlists
+                    <button class="add-pl-btn" onclick="promptCreatePlaylist()" title="Create Playlist"><i
+                            class="ri-add-line"></i></button>
+                </div>
+                <div id="playlistContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header>
+            <h2 id="viewTitle">All Videos</h2>
+            <div class="actions">
+                <div class="loader" id="uploadLoader">
+                    <i class="ri-loader-4-line spinner"></i> <span id="uploadStatus">Importing...</span>
+                </div>
+
+                <button class="btn" id="ingestBtn" onclick="autoIngest()">
+                    <i class="ri-radar-line"></i> Auto-Ingest
+                </button>
+
+                <label class="btn">
+                    <i class="ri-folder-add-line"></i> Import Folder
+                    <input type="file" id="folderInput" webkitdirectory directory multiple>
+                </label>
+
+                <label class="btn primary">
+                    <i class="ri-upload-cloud-2-line"></i> Add Video
+                    <input type="file" id="fileInput" accept="video/*" multiple>
+                </label>
+            </div>
+        </header>
+
+        <div class="content-scroll">
+            <div class="video-grid" id="videoGrid"></div>
+        </div>
+    </div>
+
+    <!-- Custom Prompt Modal -->
+    <div class="modal" id="promptModal">
+        <div class="dialog-content">
+            <h3>Create Playlist</h3>
+            <input type="text" id="promptInput" placeholder="Playlist Name" autocomplete="off">
+            <div class="dialog-actions">
+                <button class="btn" id="promptCancel">Cancel</button>
+                <button class="btn primary" id="promptOk">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="dialog-content">
+            <h3>Delete Video?</h3>
+            <p>Are you sure you want to permanently delete this video? This cannot be undone.</p>
+            <div class="dialog-actions">
+                <button class="btn" id="confirmCancel">Cancel</button>
+                <button class="btn danger" id="confirmOk">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Choose Playlist Modal -->
+    <div class="modal" id="choosePlModal">
+        <div class="dialog-content">
+            <h3>Add to Playlist</h3>
+            <div id="choosePlList" style="text-align: left; max-height: 200px; overflow-y: auto; margin-bottom: 20px;">
+            </div>
+            <div class="dialog-actions">
+                <button class="btn" id="choosePlCancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Action Bar -->
+    <div class="bulk-action-bar" id="bulkActionBar">
+        <div class="bulk-info">
+            <span id="bulkCount">0</span> selected (<span id="bulkSize">0 MB</span>)
+        </div>
+        <div class="bulk-buttons">
+            <button class="btn" id="bulkAddBtn"><i class="ri-play-list-add-line"></i> Add to Playlist</button>
+            <button class="btn danger" id="bulkDeleteBtn"><i class="ri-delete-bin-line"></i> Delete</button>
+            <button class="btn" onclick="clearSelection()"><i class="ri-close-line"></i></button>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div class="modal" id="videoModal">
+        <button class="close-modal" id="closeModal"><i class="ri-close-line"></i></button>
+        <div class="player-wrapper">
+            <video id="player" controls controlsList="nodownload"></video>
+            <div style="color:var(--text-secondary); margin-top: 10px; text-align: center; font-size: 14px;">
+                Press <kbd style="background: #333; padding: 2px 6px; border-radius: 4px; color: white;">F</kbd> for
+                fullscreen. Media keys supported.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let db = { videos: [], playlists: [] };
+        let currentView = 'all'; // 'all' or playlistId
+        let selectedVideos = new Set();
+
+        // Player state
+        let currentPlaybackQueue = [];
+        let currentPlaybackIndex = -1;
+
+        // Elements
+        const videoGrid = document.getElementById('videoGrid');
+        const playlistContainer = document.getElementById('playlistContainer');
+        const viewTitle = document.getElementById('viewTitle');
+        const uploadLoader = document.getElementById('uploadLoader');
+        const uploadStatus = document.getElementById('uploadStatus');
+
+        const player = document.getElementById('player');
+        const videoModal = document.getElementById('videoModal');
+
+        // Custom Dialog Logic
+        function customPrompt(title, placeholder) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('promptModal');
+                const input = document.getElementById('promptInput');
+                modal.querySelector('h3').innerText = title;
+                input.placeholder = placeholder;
+                input.value = '';
+
+                modal.classList.add('active');
+                input.focus();
+
+                const cleanUp = () => {
+                    modal.classList.remove('active');
+                    document.getElementById('promptOk').onclick = null;
+                    document.getElementById('promptCancel').onclick = null;
+                };
+
+                document.getElementById('promptOk').onclick = () => {
+                    cleanUp();
+                    resolve(input.value.trim() || null);
+                };
+
+                document.getElementById('promptCancel').onclick = () => {
+                    cleanUp();
+                    resolve(null);
+                };
+            });
+        }
+
+        function customConfirm(title, message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirmModal');
+                modal.querySelector('h3').innerText = title;
+                modal.querySelector('p').innerText = message;
+
+                modal.classList.add('active');
+
+                const cleanUp = () => {
+                    modal.classList.remove('active');
+                    document.getElementById('confirmOk').onclick = null;
+                    document.getElementById('confirmCancel').onclick = null;
+                };
+
+                document.getElementById('confirmOk').onclick = () => {
+                    cleanUp();
+                    resolve(true);
+                };
+
+                document.getElementById('confirmCancel').onclick = () => {
+                    cleanUp();
+                    resolve(false);
+                };
+            });
+        }
+
+        function customChoosePlaylist() {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('choosePlModal');
+                const list = document.getElementById('choosePlList');
+                list.innerHTML = '';
+
+                if (db.playlists.length === 0) {
+                    list.innerHTML = '<div style="color:var(--text-secondary); text-align:center;">No playlists found.</div>';
+                }
+
+                const cleanUp = () => {
+                    modal.classList.remove('active');
+                    document.getElementById('choosePlCancel').onclick = null;
+                };
+
+                db.playlists.forEach(pl => {
+                    const btn = document.createElement('div');
+                    btn.className = 'pl-option';
+                    btn.style.textAlign = 'center';
+                    btn.style.borderRadius = '8px';
+                    btn.style.marginBottom = '4px';
+                    btn.style.background = 'rgba(255,255,255,0.05)';
+                    btn.innerText = pl.name;
+                    btn.onclick = () => {
+                        cleanUp();
+                        resolve(pl.id);
+                    };
+                    list.appendChild(btn);
+                });
+
+                document.getElementById('choosePlCancel').onclick = () => {
+                    cleanUp();
+                    resolve(null);
+                };
+
+                modal.classList.add('active');
+            });
+        }
+
+        // Fetch Data
+        async function fetchDb() {
+            try {
+                const res = await fetch('/api/data', { cache: 'no-store' });
+                db = await res.json();
+                renderPlaylists();
+                renderView();
+            } catch (err) {
+                console.error("Error fetching data:", err);
+            }
+        }
+
+        // Render Sidebar
+        function renderPlaylists() {
+            playlistContainer.innerHTML = '';
+            db.playlists.forEach(pl => {
+                const div = document.createElement('div');
+                div.className = `nav-item ${currentView === pl.id ? 'active' : ''}`;
+                div.innerHTML = `<i class="ri-play-list-2-line"></i> ${pl.name}`;
+                div.onclick = () => selectNav(pl.id);
+                playlistContainer.appendChild(div);
+            });
+        }
+
+        function selectNav(id) {
+            currentView = id;
+            document.getElementById('navAll').classList.toggle('active', id === 'all');
+            clearSelection();
+            renderPlaylists(); // update styles
+            renderView();
+        }
+
+        // Render Grid
+        function renderView() {
+            videoGrid.innerHTML = '';
+            let displayVideos = [];
+
+            if (currentView === 'all') {
+                viewTitle.innerText = "All Videos";
+                displayVideos = db.videos;
+            } else {
+                const pl = db.playlists.find(p => p.id === currentView);
+                if (pl) {
+                    viewTitle.innerText = pl.name;
+                    displayVideos = db.videos.filter(v => pl.videoIds.includes(v.id));
+                }
+            }
+
+            if (displayVideos.length === 0) {
+                videoGrid.innerHTML = `<div style="color:var(--text-secondary); grid-column: 1/-1; text-align:center; padding: 40px;">No videos here.</div>`;
+                return;
+            }
+
+            displayVideos.forEach(v => {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.innerHTML = `
+                    <div class="thumbnail" onclick="startPlayback('${v.id}')">
+                        ${v.hasThumbnail ? `<img src="/api/thumb/${v.id}" />` : ''}
+                        <i class="ri-play-fill" style="${v.hasThumbnail ? 'position:absolute; z-index:2; text-shadow: 0 4px 10px rgba(0,0,0,0.8); font-size:40px; color:white;' : 'margin-left: 4px;'}"></i>
+                        <div class="select-toggle ${selectedVideos.has(v.id) ? 'selected' : ''}" onclick="toggleSelection(event, '${v.id}')">
+                            <i class="${selectedVideos.has(v.id) ? 'ri-checkbox-circle-fill' : 'ri-checkbox-blank-circle-line'}"></i>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3 title="${v.originalName}">${v.originalName}</h3>
+                        <p>${(v.size / 1024 / 1024).toFixed(1)} MB</p>
+                    </div>
+                    <div class="add-to-pl" onclick="toggleDropdown(event, '${v.id}')">
+                        <i class="ri-add-line"></i>
+                        <div class="pl-dropdown" id="dd-${v.id}"></div>
+                    </div>
+                `;
+                videoGrid.appendChild(card);
+            });
+        }
+
+        // Playlist Management
+        async function promptCreatePlaylist() {
+            const name = await customPrompt("Create Playlist", "Playlist Name");
+            if (!name) return;
+            await fetch('/api/playlist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            fetchDb();
+        }
+
+        function toggleDropdown(event, videoId) {
+            event.stopPropagation();
+            // Close others
+            document.querySelectorAll('.pl-dropdown.active').forEach(el => {
+                if (el.id !== `dd-${videoId}`) el.classList.remove('active');
+            });
+
+            const dd = document.getElementById(`dd-${videoId}`);
+
+            // Build options dynamically
+            dd.innerHTML = '';
+
+            // Add Delete option
+            const delOpt = document.createElement('div');
+            delOpt.className = 'pl-option';
+            delOpt.style.color = '#ef4444';
+            delOpt.innerHTML = '<i class="ri-delete-bin-line"></i> Delete Video';
+            delOpt.onclick = async (e) => {
+                e.stopPropagation();
+                dd.classList.remove('active'); // Close dropdown before modal
+                if (await customConfirm('Delete Video?', 'Are you sure you want to permanently delete this video?')) {
+                    await fetch(`/api/video/${videoId}`, { method: 'DELETE' });
+                    fetchDb();
+                }
+            };
+            dd.appendChild(delOpt);
+
+            const divider = document.createElement('div');
+            divider.style.borderBottom = '1px solid rgba(255,255,255,0.1)';
+            divider.style.margin = '4px 0';
+            dd.appendChild(divider);
+
+            if (db.playlists.length === 0) {
+                dd.insertAdjacentHTML('beforeend', '<div class="pl-option" style="color:#666">No playlists</div>');
+            } else {
+                db.playlists.forEach(pl => {
+                    const opt = document.createElement('div');
+                    opt.className = 'pl-option';
+                    opt.innerText = pl.videoIds.includes(videoId) ? `✓ ${pl.name}` : pl.name;
+                    opt.onclick = async (e) => {
+                        e.stopPropagation();
+                        await fetch(`/api/playlist/${pl.id}/add`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ videoId })
+                        });
+                        dd.classList.remove('active');
+                        fetchDb();
+                    };
+                    dd.appendChild(opt);
+                });
+            }
+            dd.classList.toggle('active');
+        }
+
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.pl-dropdown.active').forEach(el => el.classList.remove('active'));
+        });
+
+        // Bulk Selection Logic
+        function toggleSelection(e, id) {
+            e.stopPropagation();
+            if (selectedVideos.has(id)) selectedVideos.delete(id);
+            else selectedVideos.add(id);
+            updateBulkActionBar();
+            renderView(); // re-render to update checkbox icons
+        }
+
+        function clearSelection() {
+            selectedVideos.clear();
+            updateBulkActionBar();
+            renderView();
+        }
+
+        function updateBulkActionBar() {
+            const bar = document.getElementById('bulkActionBar');
+            if (selectedVideos.size === 0) {
+                bar.classList.remove('active');
+                return;
+            }
+
+            bar.classList.add('active');
+            document.getElementById('bulkCount').innerText = selectedVideos.size;
+
+            let totalBytes = 0;
+            selectedVideos.forEach(id => {
+                const v = db.videos.find(vid => vid.id === id);
+                if (v) totalBytes += v.size;
+            });
+            document.getElementById('bulkSize').innerText = (totalBytes / 1024 / 1024).toFixed(1) + ' MB';
+        }
+
+        document.getElementById('bulkDeleteBtn').onclick = async () => {
+            if (await customConfirm('Bulk Delete', `Are you sure you want to permanently delete ${selectedVideos.size} videos from disk?`)) {
+                uploadLoader.classList.add('active');
+                uploadStatus.innerText = 'Deleting...';
+                const ids = Array.from(selectedVideos);
+                for (const id of ids) {
+                    await fetch(`/api/video/${id}`, { method: 'DELETE' });
+                }
+                uploadLoader.classList.remove('active');
+                clearSelection();
+                fetchDb();
+            }
+        };
+
+        document.getElementById('bulkAddBtn').onclick = async () => {
+            const plId = await customChoosePlaylist();
+            if (plId) {
+                uploadLoader.classList.add('active');
+                uploadStatus.innerText = 'Assigning...';
+                const ids = Array.from(selectedVideos);
+                for (const id of ids) {
+                    await fetch(`/api/playlist/${plId}/add`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ videoId: id })
+                    });
+                }
+                uploadLoader.classList.remove('active');
+                clearSelection();
+                fetchDb();
+            }
+        };
+
+        // Uploader logic (sequential)
+        async function autoIngest() {
+            uploadLoader.classList.add('active');
+            uploadStatus.innerText = 'Scanning VaultX/import...';
+            try {
+                const res = await fetch('/api/ingest', { method: 'POST' });
+                const data = await res.json();
+                if (data.count === 0) {
+                    alert("No videos found! Place your raw video files directly into the 'VaultX/import' directory on your computer and try again.");
+                } else if (data.success) {
+                    fetchDb();
+                } else {
+                    alert("Ingestion failed.");
+                }
+            } catch (e) {
+                console.error(e);
+            }
+            uploadLoader.classList.remove('active');
+        }
+
+        function generateThumbnail(file) {
+            return new Promise((resolve) => {
+                const video = document.createElement('video');
+                video.preload = 'metadata';
+                video.muted = true;
+                video.playsInline = true;
+                video.src = URL.createObjectURL(file);
+
+                const cleanup = () => URL.revokeObjectURL(video.src);
+
+                video.onloadeddata = () => {
+                    video.currentTime = Math.min(2, video.duration * 0.1 || 1);
+                };
+
+                video.onseeked = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 300;
+                        canvas.height = (video.videoHeight / video.videoWidth) * 300;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.5));
+                    } catch (e) { resolve(''); }
+                    cleanup();
+                };
+
+                video.onerror = () => { cleanup(); resolve(''); };
+            });
+        }
+
+        async function handleUploads(filesEvent) {
+            const files = Array.from(filesEvent.target.files).filter(f => f.name.match(/\.(mp4|mkv|webm|avi|mov|ts)$/i));
+            if (!files.length) return;
+
+            uploadLoader.classList.add('active');
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                uploadStatus.innerText = `Importing ${i + 1}/${files.length}...\\n${file.name}`;
+
+                let thumbBase64 = '';
+                try {
+                    thumbBase64 = await generateThumbnail(file);
+                } catch (e) { }
+
+                const formData = new FormData();
+                formData.append('video', file);
+                if (thumbBase64) formData.append('thumbnail', thumbBase64);
+
+                try {
+                    const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                    if (!res.ok) console.error("Upload failed for", file.name);
+                } catch (e) {
+                    console.error("Network error for", file.name);
+                }
+            }
+
+            uploadLoader.classList.remove('active');
+            filesEvent.target.value = ''; // reset
+            fetchDb(); // refresh
+        }
+
+        document.getElementById('fileInput').addEventListener('change', handleUploads);
+        document.getElementById('folderInput').addEventListener('change', handleUploads);
+
+
+        // Media Player & Queue
+        function startPlayback(videoId) {
+            // Build queue from currently displayed view
+            let displayVideos = currentView === 'all'
+                ? db.videos
+                : db.videos.filter(v => db.playlists.find(p => p.id === currentView).videoIds.includes(v.id));
+
+            currentPlaybackQueue = displayVideos;
+            currentPlaybackIndex = currentPlaybackQueue.findIndex(v => v.id === videoId);
+
+            loadCurrentVideo();
+            videoModal.classList.add('active');
+        }
+
+        function loadCurrentVideo() {
+            if (currentPlaybackIndex < 0 || currentPlaybackIndex >= currentPlaybackQueue.length) return;
+            const video = currentPlaybackQueue[currentPlaybackIndex];
+
+            player.src = `/api/video/${video.id}`;
+            player.play().catch(e => console.log("Autoplay blocked"));
+
+            // Sync Media DB API for OS hardware keys
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: video.originalName,
+                    artist: 'VaultX',
+                    album: currentView === 'all' ? 'All Videos' : db.playlists.find(p => p.id === currentView).name
+                });
+
+                navigator.mediaSession.setActionHandler('previoustrack', playPrev);
+                navigator.mediaSession.setActionHandler('nexttrack', playNext);
+            }
+        }
+
+        function playNext() {
+            if (currentPlaybackIndex < currentPlaybackQueue.length - 1) {
+                currentPlaybackIndex++;
+                loadCurrentVideo();
+            }
+        }
+
+        function playPrev() {
+            if (currentPlaybackIndex > 0) {
+                currentPlaybackIndex--;
+                loadCurrentVideo();
+            }
+        }
+
+        player.addEventListener('ended', playNext);
+
+        document.getElementById('closeModal').onclick = () => {
+            player.pause();
+            player.src = "";
+            videoModal.classList.remove('active');
+        };
+
+        // Fullscreen hotkey
+        document.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'f' && videoModal.classList.contains('active')) {
+                if (!document.fullscreenElement) {
+                    player.requestFullscreen().catch(err => console.log(err));
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+        });
+
+        // Init
+        fetchDb();
+    </script>
+</body>
+
+</html>
