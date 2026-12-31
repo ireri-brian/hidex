@@ -28,6 +28,11 @@ if (!fs.existsSync(IMPORT_DIR)) {
     fs.mkdirSync(IMPORT_DIR);
 }
 
+const EXPORT_DIR = path.join(__dirname, '..', 'export');
+if (!fs.existsSync(EXPORT_DIR)) {
+    fs.mkdirSync(EXPORT_DIR);
+}
+
 const upload = multer({ dest: tmpDir });
 
 app.use(express.json());
@@ -192,6 +197,38 @@ app.delete('/api/video/:id', (req, res) => {
     }
 
     res.json({ success: true });
+});
+
+// 3.5 Export Video
+app.post('/api/export/:id', (req, res) => {
+    const video = db.getVideoById(req.params.id);
+    if (!video) return res.status(404).json({ error: 'Not found' });
+
+    const encryptedPath = path.join(__dirname, '..', 'data', video.encryptedName);
+    if (!fs.existsSync(encryptedPath)) {
+        return res.status(404).json({ error: 'File missing' });
+    }
+
+    try {
+        const exportPath = path.join(EXPORT_DIR, video.originalName);
+        const writeStream = fs.createWriteStream(exportPath);
+        
+        const readStream = cryptoLib.getDecryptedStream(encryptedPath, 0, video.size - 1);
+        
+        readStream.pipe(writeStream);
+
+        writeStream.on('finish', () => {
+            res.json({ success: true, path: `export/${video.originalName}` });
+        });
+
+        writeStream.on('error', (err) => {
+            console.error(err);
+            res.status(500).json({ error: 'Export write failed' });
+        });
+    } catch(e) {
+        console.error(e);
+        res.status(500).json({ error: 'Export failed' });
+    }
 });
 
 // 4. SECURE STREAMING ENDPOINT (decryption on the fly)

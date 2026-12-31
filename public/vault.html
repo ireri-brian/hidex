@@ -7,6 +7,7 @@
     <title>VaultX</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
     <style>
         :root {
             --bg-color: #050505;
@@ -580,6 +581,7 @@
         </div>
         <div class="bulk-buttons">
             <button class="btn" id="bulkAddBtn"><i class="ri-play-list-add-line"></i> Add to Playlist</button>
+            <button class="btn" id="bulkExportBtn"><i class="ri-download-line"></i> Export</button>
             <button class="btn danger" id="bulkDeleteBtn"><i class="ri-delete-bin-line"></i> Delete</button>
             <button class="btn" onclick="clearSelection()"><i class="ri-close-line"></i></button>
         </div>
@@ -813,6 +815,15 @@
             // Build options dynamically
             dd.innerHTML = '';
 
+            // Add Export option
+            const exportOpt = document.createElement('div');
+            exportOpt.className = 'pl-option';
+            exportOpt.innerHTML = '<i class="ri-download-line"></i> Export Video';
+            exportOpt.onclick = (e) => {
+                exportVideo(e, videoId);
+            };
+            dd.appendChild(exportOpt);
+
             // Add Delete option
             const delOpt = document.createElement('div');
             delOpt.className = 'pl-option';
@@ -926,6 +937,31 @@
             }
         };
 
+        async function exportVideo(e, id) {
+            e.stopPropagation();
+            document.querySelectorAll('.pl-dropdown.active').forEach(el => el.classList.remove('active'));
+            uploadLoader.classList.add('active');
+            uploadStatus.innerText = 'Decrypting to export/...';
+            try {
+                const res = await fetch(`/api/export/${id}`, { method: 'POST' });
+                if (res.ok) alert("Exported successfully to the VaultX/export folder!");
+                else alert("Export failed.");
+            } catch (err) { }
+            uploadLoader.classList.remove('active');
+        }
+
+        document.getElementById('bulkExportBtn').onclick = async () => {
+            uploadLoader.classList.add('active');
+            uploadStatus.innerText = 'Decrypting bulk export...';
+            const ids = Array.from(selectedVideos);
+            for (const id of ids) {
+                await fetch(`/api/export/${id}`, { method: 'POST' });
+            }
+            uploadLoader.classList.remove('active');
+            clearSelection();
+            alert(`Successfully decrypted ${ids.length} videos natively to VaultX/export!`);
+        };
+
         // Uploader logic (sequential)
         async function autoIngest() {
             uploadLoader.classList.add('active');
@@ -1012,9 +1048,10 @@
         document.getElementById('folderInput').addEventListener('change', handleUploads);
 
 
-        // Media Player & Queue
+        // Start Playback
+        let activeMpegPlayer = null;
+
         function startPlayback(videoId) {
-            // Build queue from currently displayed view
             let displayVideos = currentView === 'all'
                 ? db.videos
                 : db.videos.filter(v => db.playlists.find(p => p.id === currentView).videoIds.includes(v.id));
@@ -1022,18 +1059,61 @@
             currentPlaybackQueue = displayVideos;
             currentPlaybackIndex = currentPlaybackQueue.findIndex(v => v.id === videoId);
 
-            loadCurrentVideo();
             videoModal.classList.add('active');
+            loadCurrentVideo();
         }
 
         function loadCurrentVideo() {
             if (currentPlaybackIndex < 0 || currentPlaybackIndex >= currentPlaybackQueue.length) return;
             const video = currentPlaybackQueue[currentPlaybackIndex];
 
-            player.src = `/api/video/${video.id}`;
-            player.play().catch(e => console.log("Autoplay blocked"));
+            // Destroy existing mpegts instance if any
+            if (activeMpegPlayer) {
+                activeMpegPlayer.pause();
+                activeMpegPlayer.unload();
+                activeMpegPlayer.detachMediaElement();
+                activeMpegPlayer.destroy();
+                activeMpegPlayer = null;
+            }
 
-            // Sync Media DB API for OS hardware keys
+            // Route standard MP4/Webm directly, but route TS to mpegts.js transmuxer
+            if (video.originalName.match(/\.ts$/i)) {
+                if (mpegts && mpegts.getFeatureList().mseLivePlayback) {
+                    activeMpegPlayer = mpegts.createPlayer({
+                        type: 'mse',
+                        isLive: false,
+                        url: `/api/video/${video.id}`
+                    });
+                    activeMpegPlayer.attachMediaElement(player);
+                    activeMpegPlayer.load();
+                    activeMpegPlayer.play().catch(e => console.log("Autoplay blocked"));
+                } else {
+                    alert("Your browser does not support Media Source Extensions needed to stream .ts files natively.");
+                }
+            } else {
+                player.src = `/api/video/${video.id}`;
+                player.play().catch(e => console.log("Autoplay blocked"));
+            }
+
+            setupMediaSession(video);
+        }
+
+        // Close Modal & Stop explicitly
+        document.getElementById('closeModal').onclick = () => {
+            videoModal.classList.remove('active');
+            player.pause();
+            player.src = '';
+            player.load();
+            if (activeMpegPlayer) {
+                activeMpegPlayer.pause();
+                activeMpegPlayer.unload();
+                activeMpegPlayer.detachMediaElement();
+                activeMpegPlayer.destroy();
+                activeMpegPlayer = null;
+            }
+        };
+
+        function setupMediaSession(video) {
             if ('mediaSession' in navigator) {
                 navigator.mediaSession.metadata = new MediaMetadata({
                     title: video.originalName,
